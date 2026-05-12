@@ -8,12 +8,14 @@ import {
     Text,
     TouchableOpacity,
 } from "react-native";
-import { getCharacters } from "../services/narutoApi";
+import { getCharacters } from "../../services/narutoApi";
 
 interface Character {
+    favorites?: number;
     id: number;
     name: string;
-    images?: string[];
+    images: string[];
+    role?: string;
 }
 
 export default function HomeScreen() {
@@ -22,7 +24,7 @@ export default function HomeScreen() {
     const router = useRouter();
 
     useEffect(() => {
-        getCharacters().then((data) => {
+        getCharacters().then((data: Character[]) => {
             setCharacters(data);
             setLoading(false);
         });
@@ -33,7 +35,7 @@ export default function HomeScreen() {
             <ActivityIndicator
                 size="large"
                 color="#FF6B00"
-                style={{ flex: 1, justifyContent: "center" }}
+                style={{ flex: 1 }}
             />
         );
 
@@ -46,7 +48,16 @@ export default function HomeScreen() {
                 <TouchableOpacity
                     style={styles.card}
                     onPress={() =>
-                        router.push(`/screens/DetailScreen?id=${item.id}`)
+                        router.push({
+                            pathname: "/screens/detail",
+                            params: {
+                                favorites: item.favorites?.toString() ?? "0",
+                                id: item.id.toString(),
+                                image: item.images?.[0] ?? "",
+                                name: item.name,
+                                role: item.role ?? "Desconocido",
+                            },
+                        })
                     }
                 >
                     <Image
